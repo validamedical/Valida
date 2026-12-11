@@ -1,5 +1,6 @@
 import { ArrowUpRight, Check, Star } from "lucide-react";
 import { GiveReviewDialog } from "@/components/homepage/GiveReviewDialog";
+import { ReviewLinkCopy } from "@/components/homepage/ReviewLinkCopy";
 import { ReviewsTrack } from "@/components/homepage/ReviewsTrack";
 import { LiveRefresh } from "@/components/realtime/LiveRefresh";
 import { siteConfig } from "@/config/site";
@@ -175,6 +176,7 @@ export async function ReviewsHomepage() {
             </a>
           </div>
         </div>
+        <ReviewLinkCopy />
 
         {/* One compact row: moves on its own (and swipes) on phones, a grid on larger screens. */}
         <ReviewsTrack>

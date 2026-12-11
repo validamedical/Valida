@@ -74,6 +74,18 @@ export function GiveReviewDialog({
     return () => dialog.removeEventListener("close", onClose);
   }, []);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("review") !== "1") return;
+    const timer = window.setTimeout(() => {
+      if (!dialogRef.current?.open) {
+        dialogRef.current?.showModal();
+        document.body.style.overflow = "hidden";
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const reset = () => {
     setStep(1);
     setRating(0);
