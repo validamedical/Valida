@@ -1,7 +1,5 @@
 ﻿import "server-only";
 
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { siteConfig } from "@/config/site";
 
 type Inbox = "orders" | "referrals" | "enquiries" | "reviews";
@@ -32,23 +30,11 @@ export function siteUrl(path = "") {
 
 type Message = { to: string; subject: string; text: string; html?: string; replyTo?: string; attachments?: Attachment[] };
 
-/** Attach the local logo with a Content-ID so mail clients do not need to fetch localhost or an unavailable public URL. */
-async function inlineLogo(): Promise<Attachment[]> {
-  try {
-    const content = (await readFile(path.join(process.cwd(), "public", "logo-mark.svg"))).toString("base64");
-    return [{ filename: "valida-medical-logo.svg", content, content_type: "image/svg+xml", content_id: "valida-logo" }];
-  } catch (error) {
-    console.error("Valida logo could not be attached to email", error);
-    return [];
-  }
-}
-
 /** Send one email through Resend from the verified domain. Throws if it could not be sent. */
 async function deliver({ to, subject, text, html, replyTo, attachments }: Message) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new Error("RESEND_API_KEY is not configured.");
   const from = process.env.RESEND_FROM_EMAIL || "Valida Medical <onboarding@resend.dev>";
-  const inlineAttachments = html ? await inlineLogo() : [];
 
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -60,7 +46,7 @@ async function deliver({ to, subject, text, html, replyTo, attachments }: Messag
       subject,
       text,
       ...(html ? { html } : {}),
-      ...(inlineAttachments.length || attachments?.length ? { attachments: [...inlineAttachments, ...(attachments ?? [])] } : {}),
+      ...(attachments?.length ? { attachments } : {}),
     }),
   });
 

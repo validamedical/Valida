@@ -1,6 +1,7 @@
 ﻿import "server-only";
 
 import { siteConfig } from "@/config/site";
+import { siteUrl } from "@/lib/email/sendEmail";
 
 export type EmailRow = readonly [label: string, value: string];
 
@@ -22,8 +23,8 @@ const escape = (value: string) =>
 
 /** Shared responsive HTML and plain-text layout for customer and staff emails. */
 export function renderBrandedEmail({ eyebrow = "Valida Medical", title, greeting, intro, reference, rows = [], note, action }: BrandedEmail) {
-  // Resend attaches the logo with this Content-ID so email clients do not need to fetch a local URL.
-  const logoUrl = "cid:valida-logo";
+  // Use the deployed asset so Resend previews and external mail clients can fetch the logo.
+  const logoUrl = siteUrl("/logo.svg");
   const footer = `${name} | ${siteConfig.location.suite}, ${siteConfig.location.building}, ${siteConfig.location.street}, Parklands, Nairobi | ${contact.phoneDisplay}`;
 
   const text = [
