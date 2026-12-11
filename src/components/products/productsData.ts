@@ -1,0 +1,441 @@
+export const productCategories = [
+  { id: "all", label: "All equipment" },
+  { id: "respiratory", label: "PAP & ventilation" },
+  { id: "monitoring", label: "Monitoring" },
+  { id: "inhalation", label: "Inhalation & training" },
+  { id: "oxygen", label: "Oxygen support" },
+  { id: "home-care", label: "Home-care hire" },
+] as const;
+
+export type ProductCategory = (typeof productCategories)[number]["id"];
+export type ProductGroup = Exclude<ProductCategory, "all">;
+
+export type ProductSource = {
+  label: string;
+  url: string;
+};
+
+export type Product = {
+  id: string;
+  category: ProductGroup;
+  categoryLabel: string;
+  title: string;
+  description: string;
+  image: string;
+  imageAlt: string;
+  retail: string;
+  bulk: string;
+  lease: string;
+  note?: string;
+  sources: ProductSource[];
+};
+
+export const products: Product[] = [
+  {
+    id: "entry-cpap",
+    category: "respiratory",
+    categoryLabel: "PAP & ventilation",
+    title: "Entry CPAP device",
+    description: "A straightforward positive-airway-pressure device for a prescribed sleep-therapy plan, with setup and mask guidance available.",
+    image: "/products/bedside-pap.png",
+    imageAlt: "Plain unbranded bedside PAP device with a humidifier chamber and clear tubing",
+    retail: "KSh 85,000",
+    bulk: "KSh 76,500 each",
+    lease: "KSh 15,300/month",
+    note: "Confirm the configuration and warranty with us before ordering.",
+    sources: [{ label: "Kenya CPAP/BiPAP hire reference", url: "https://allycareequipments.co.ke/" }],
+  },
+  {
+    id: "travel-pap",
+    category: "respiratory",
+    categoryLabel: "PAP & ventilation",
+    title: "Travel PAP device",
+    description: "A compact PAP option for people continuing an established therapy plan while travelling or moving between care settings.",
+    image: "/products/portable-pap.png",
+    imageAlt: "Plain unbranded compact travel PAP device with clear tubing and mask",
+    retail: "KSh 120,000",
+    bulk: "KSh 108,000 each",
+    lease: "KSh 18,000/month guide",
+    note: "Confirm mask, tubing, power adapter and travel accessories in the package.",
+    sources: [{ label: "Kenya respiratory equipment rental reference", url: "https://coneccare.africa/rental/" }],
+  },
+  {
+    id: "bilevel-niv",
+    category: "respiratory",
+    categoryLabel: "PAP & ventilation",
+    title: "Bilevel NIV device",
+    description: "Non-invasive ventilation equipment that delivers separate inspiratory and expiratory pressures when prescribed by a clinician.",
+    image: "/products/bilevel-niv.png",
+    imageAlt: "Plain unbranded bilevel NIV device with a clear full-face mask and tubing",
+    retail: "KSh 130,000",
+    bulk: "KSh 117,000 each",
+    lease: "KSh 20,000/month",
+    note: "Configuration, interface, humidification and follow-up support change the final quote.",
+    sources: [
+      { label: "Kenya CPAP/BiPAP hire reference", url: "https://allycareequipments.co.ke/" },
+      { label: "Kenya respiratory equipment rental reference", url: "https://coneccare.africa/rental/" },
+    ],
+  },
+  {
+    id: "bedside-pap-basic",
+    category: "respiratory",
+    categoryLabel: "PAP & ventilation",
+    title: "Bedside PAP device",
+    description: "A home or clinic PAP unit with a larger bedside footprint, humidification options and practical setup support.",
+    image: "/products/bedside-pap.png",
+    imageAlt: "Plain unbranded bedside PAP device with a blank display and humidifier chamber",
+    retail: "KSh 150,000",
+    bulk: "KSh 135,000 each",
+    lease: "KSh 15,300/month",
+    note: "The listed market range varies with device condition, modes and included humidification.",
+    sources: [
+      { label: "AirSense 11 Kenya listing", url: "https://www.sleepcarekenya.com/resmed-airsense-11-kenya" },
+      { label: "Kenya CPAP/BiPAP hire reference", url: "https://allycareequipments.co.ke/" },
+    ],
+  },
+  {
+    id: "bedside-pap-auto",
+    category: "respiratory",
+    categoryLabel: "PAP & ventilation",
+    title: "Auto-adjusting bedside PAP device",
+    description: "A bedside PAP option that adjusts pressure within the prescribed range, with humidification, mask fitting and follow-up discussed at setup.",
+    image: "/products/bedside-pap.png",
+    imageAlt: "Plain unbranded bedside PAP device with a blank display, control dial and humidifier chamber",
+    retail: "KSh 170,000",
+    bulk: "KSh 153,000 each",
+    lease: "KSh 15,300/month",
+    note: "Confirm the prescribed mode, usage condition, humidifier, tubing, data access and warranty.",
+    sources: [
+      { label: "AirSense 11 Kenya listing", url: "https://www.sleepcarekenya.com/resmed-airsense-11-kenya" },
+      { label: "Kenya CPAP/BiPAP hire reference", url: "https://allycareequipments.co.ke/" },
+    ],
+  },
+  {
+    id: "advanced-niv",
+    category: "respiratory",
+    categoryLabel: "PAP & ventilation",
+    title: "Advanced NIV device",
+    description: "A higher-specification bilevel platform for a prescribed ventilation pathway, with commissioning and review arranged around the clinical plan.",
+    image: "/products/bilevel-niv.png",
+    imageAlt: "Plain unbranded advanced NIV device with a clear humidifier chamber and mask",
+    retail: "KSh 160,000",
+    bulk: "KSh 144,000 each",
+    lease: "KSh 25,000/month guide",
+    note: "A clinical review is required before a configuration or lease is confirmed.",
+    sources: [{ label: "Kenya respiratory equipment rental reference", url: "https://coneccare.africa/rental/" }],
+  },
+  {
+    id: "clinical-ventilator",
+    category: "respiratory",
+    categoryLabel: "PAP & ventilation",
+    title: "Clinical ventilator",
+    description: "A facility or managed home-care ventilator supplied only with a configuration, circuit, interface and service plan that match the referral.",
+    image: "/products/clinical-ventilator.png",
+    imageAlt: "Plain unbranded clinical ventilator with a blank display, control knob and tubing",
+    retail: "KSh 600,000",
+    bulk: "KSh 540,000 each",
+    lease: "KSh 120,000/month managed hire",
+    note: "Commissioning, clinical oversight, maintenance and backup planning are quoted separately.",
+    sources: [
+      { label: "Kenya home-care hire reference", url: "https://paulahomecare.co.ke/medical-equipment-rental/" },
+      { label: "Kenya respiratory equipment rental reference", url: "https://coneccare.africa/rental/" },
+    ],
+  },
+  {
+    id: "pulse-oximeter",
+    category: "monitoring",
+    categoryLabel: "Monitoring",
+    title: "Handheld pulse oximeter",
+    description: "A handheld monitor for oxygen saturation and pulse readings with an external probe selected for the intended patient group.",
+    image: "/products/pulse-oximeter.png",
+    imageAlt: "Plain unbranded handheld pulse oximeter with a separate finger probe",
+    retail: "KSh 15,000",
+    bulk: "KSh 13,500 each",
+    lease: "KSh 3,000/month guide",
+    note: "Confirm probe type, paediatric or neonatal suitability, alarms, battery and warranty.",
+    sources: [
+      { label: "Kenya handheld oximeter listings", url: "https://www.maesiopharmaceuticals.co.ke/shop/medical-supplies-patient-monitoring-life-support-equipment-pulse-oximeters-50/rechargeable-handheld-pulse-oximeter-36966" },
+      { label: "Kenya pulse oximeter catalogue", url: "https://www.maesiopharmaceuticals.co.ke/shop/category/medical-supplies-patient-monitoring-life-support-equipment-pulse-oximeters-portable-bedside-50" },
+    ],
+  },
+  {
+    id: "peak-flow-meter",
+    category: "monitoring",
+    categoryLabel: "Monitoring",
+    title: "Peak flow meter",
+    description: "A simple handheld meter for recording peak expiratory flow as part of a clinician-directed monitoring plan.",
+    image: "/products/peak-flow-meter.png",
+    imageAlt: "Plain unbranded peak flow meter with a clear mouthpiece and movable indicator",
+    retail: "KSh 1,500",
+    bulk: "KSh 1,350 each",
+    lease: "Sale item",
+    note: "Range, units, disposable mouthpieces and age suitability should be confirmed before dispatch.",
+    sources: [],
+  },
+  {
+    id: "mesh-nebuliser",
+    category: "inhalation",
+    categoryLabel: "Inhalation & training",
+    title: "Mesh nebuliser",
+    description: "A compact, quiet device that turns prescribed liquid medicine into an inhaled mist through a mouthpiece or mask.",
+    image: "/products/mesh-nebuliser.png",
+    imageAlt: "Plain unbranded portable mesh nebuliser with a medication cup and mouthpiece",
+    retail: "KSh 4,000",
+    bulk: "KSh 3,600 each",
+    lease: "Sale item",
+    note: "Power options, replacement cups, cleaning and medicine instructions must be confirmed with the exact unit.",
+    sources: [
+      { label: "Kenya mesh nebuliser listing", url: "https://enzasupplies.co.ke/products/mesh-nebulizer" },
+      { label: "Kenya nebuliser price guide", url: "https://ultrascopemedical.co.ke/guides/nebulizer-price-in-kenya" },
+    ],
+  },
+  {
+    id: "spacer-mask",
+    category: "inhalation",
+    categoryLabel: "Inhalation & training",
+    title: "Spacer and mask",
+    description: "A transparent spacer with a one-way valve and mask to make prescribed inhaler treatment easier for children and adults who need support.",
+    image: "/products/spacer-mask.png",
+    imageAlt: "Plain unbranded transparent inhaler spacer with a soft face mask and connector",
+    retail: "KSh 2,500",
+    bulk: "KSh 2,250 each",
+    lease: "Sale item",
+    note: "Check the connector, mask size and cleaning instructions before supply.",
+    sources: [{ label: "Kenya inhaler spacer listing", url: "https://medisuitessupplieslimited.co.ke/product-category/physiotherapy-products/" }],
+  },
+  {
+    id: "respiratory-muscle-trainer",
+    category: "inhalation",
+    categoryLabel: "Inhalation & training",
+    title: "Respiratory muscle trainer",
+    description: "A resistance device used within a clinician-directed inspiratory or expiratory muscle-training programme.",
+    image: "/products/respiratory-muscle-trainer.png",
+    imageAlt: "Plain unbranded handheld respiratory muscle trainer with a transparent resistance chamber",
+    retail: "KSh 3,000",
+    bulk: "KSh 2,700 each",
+    lease: "Sale item",
+    note: "Resistance, training direction and replacement mouthpieces vary by model.",
+    sources: [],
+  },
+  {
+    id: "inspiratory-expiratory-trainer",
+    category: "inhalation",
+    categoryLabel: "Inhalation & training",
+    title: "Inspiratory and expiratory trainer",
+    description: "A dual-path trainer with separate resistance controls for breathing in and breathing out when both directions are prescribed.",
+    image: "/products/inspiratory-expiratory-trainer.png",
+    imageAlt: "Plain unbranded dual-path inspiratory and expiratory breathing trainer",
+    retail: "KSh 2,000",
+    bulk: "KSh 1,800 each",
+    lease: "Sale item",
+    note: "Confirm the supported training modes, adjustment range and orientation service.",
+    sources: [
+      { label: "Kenya respiratory training listings", url: "https://medpoint.co.ke/category/spirometers-respiratory/" },
+      { label: "Kenya respiratory equipment listings", url: "https://medpoint.co.ke/category/spirometers-respiratory/" },
+    ],
+  },
+  {
+    id: "respiratory-accessories",
+    category: "inhalation",
+    categoryLabel: "Inhalation & training",
+    title: "Respiratory accessories kit",
+    description: "A practical bundle of tubing, masks, filters, chambers, power parts and mouthpieces selected around the equipment already in use.",
+    image: "/products/respiratory-accessories.png",
+    imageAlt: "Plain unbranded respiratory accessories arranged with masks, tubing, filters and a humidifier chamber",
+    retail: "KSh 2,000",
+    bulk: "KSh 1,800 per kit",
+    lease: "Sale item",
+    note: "Compatibility must be checked before replacement parts are supplied.",
+    sources: [],
+  },
+  {
+    id: "oxygen-concentrator-5l",
+    category: "oxygen",
+    categoryLabel: "Oxygen support",
+    title: "5 LPM oxygen concentrator",
+    description: "An electric oxygen source for prescribed home or facility oxygen, with delivery, orientation and a power-cut plan discussed before supply.",
+    image: "/products/oxygen-concentrator.png",
+    imageAlt: "Plain unbranded 5-litre oxygen concentrator with carry bag and clear nasal cannula",
+    retail: "KSh 65,000",
+    bulk: "KSh 58,500 each",
+    lease: "KSh 6,000/month",
+    note: "The prescription flow rate, oxygen concentration, power draw and backup cylinder determine the right package.",
+    sources: [
+      { label: "Kenya oxygen lease pricing", url: "https://sureoxygen.com/pricing" },
+      { label: "Kenya oxygen concentrator listings", url: "https://www.maesiopharmaceuticals.co.ke/shop/category/medical-supplies-patient-monitoring-life-support-equipment-oxygen-concentrators-3l-5l-10l-58" },
+    ],
+  },
+  {
+    id: "oxygen-concentrator-10l",
+    category: "oxygen",
+    categoryLabel: "Oxygen support",
+    title: "10 LPM oxygen concentrator",
+    description: "A higher-capacity concentrator for prescriptions above the usual home range or for selected clinic and ward applications.",
+    image: "/products/oxygen-concentrator.png",
+    imageAlt: "Plain unbranded high-capacity oxygen concentrator with a blank control panel",
+    retail: "KSh 100,000",
+    bulk: "KSh 90,000 each",
+    lease: "KSh 8,000/month",
+    note: "Confirm the prescribed flow, outlet configuration, delivery location and power continuity plan.",
+    sources: [
+      { label: "Kenya oxygen lease pricing", url: "https://sureoxygen.com/pricing" },
+      { label: "Kenya oxygen concentrator listings", url: "https://www.maesiopharmaceuticals.co.ke/shop/category/medical-supplies-patient-monitoring-life-support-equipment-oxygen-concentrators-3l-5l-10l-58" },
+    ],
+  },
+  {
+    id: "oxygen-cylinder",
+    category: "oxygen",
+    categoryLabel: "Oxygen support",
+    title: "Medical oxygen cylinder",
+    description: "A cylinder with regulator and cannula for transport, short-term use or as a backup during power interruptions.",
+    image: "/products/oxygen-cylinder.png",
+    imageAlt: "Plain unbranded medical oxygen cylinder with regulator, flow gauge and clear cannula",
+    retail: "KSh 25,000",
+    bulk: "KSh 22,500 each",
+    lease: "KSh 10,000/month plus refill",
+    note: "Cylinder ownership, capacity, refill route, regulator and deposit must be included in the quote.",
+    sources: [
+      { label: "Kenya oxygen rental reference", url: "https://dr-nursehomecareltd.co.ke/Hire-Equipments" },
+      { label: "Kenya oxygen supply guide", url: "https://ke.franance.com/products/respiratory-care-and-oxygen-therapy/oxygen-supply-devices" },
+    ],
+  },
+  {
+    id: "medical-bed",
+    category: "home-care",
+    categoryLabel: "Home-care hire",
+    title: "Adjustable medical bed",
+    description: "A manual or electric care bed with rails and a pressure-care mattress option for supported recovery at home or in a facility.",
+    image: "/products/medical-bed.png",
+    imageAlt: "Plain unbranded adjustable medical bed with blue mattress, raised rails and locking casters",
+    retail: "KSh 120,000",
+    bulk: "KSh 108,000 each",
+    lease: "KSh 19,450/month",
+    note: "Bed functions, mattress, delivery, assembly, patient weight rating and collection terms change the final cost.",
+    sources: [
+      { label: "Kenya hospital bed price guide", url: "https://hospitalbedskenya.co.ke/prices/" },
+      { label: "Kenya home-care rental reference", url: "https://allycareequipments.co.ke/" },
+    ],
+  },
+  {
+    id: "transport-wheelchair",
+    category: "home-care",
+    categoryLabel: "Home-care hire",
+    title: "Manual or transport wheelchair",
+    description: "A fitted mobility chair selected by seat width, user weight, transfer needs, footrests and how the chair will be used each day.",
+    image: "/products/transport-wheelchair.png",
+    imageAlt: "Plain unbranded manual transport wheelchair with blue fabric seat and footrests",
+    retail: "KSh 15,000",
+    bulk: "KSh 13,500 each",
+    lease: "KSh 8,000/month",
+    note: "Fitting, delivery, repairs and replacement tyres should be stated in a hire or facility quote.",
+    sources: [
+      { label: "Kenya wheelchair market guide", url: "https://wheelchairskenya.co.ke/guides/wheelchair-buyers-guide-kenya/" },
+      { label: "Kenya wheelchair rental guide", url: "https://www.quelletechnologies.co.ke/wheelchairs-kenya.html" },
+    ],
+  },
+  {
+    id: "portable-suction-machine",
+    category: "home-care",
+    categoryLabel: "Home-care hire",
+    title: "Portable suction machine",
+    description: "A portable suction unit with collection jar and tubing for prescribed secretion support, supplied with cleaning and fault guidance.",
+    image: "/products/portable-suction-machine.png",
+    imageAlt: "Plain unbranded portable suction machine with a clear collection jar, tubing and carry handle",
+    retail: "KSh 17,000",
+    bulk: "KSh 15,300 each",
+    lease: "KSh 7,000/month",
+    note: "Confirm suction pressure, bottle size, filters, consumables, cleaning and clinical orientation.",
+    sources: [
+      { label: "Kenya portable suction listing", url: "https://kansmedsupply.co.ke/product/portable-suction-machine/" },
+      { label: "Kenya suction machine catalogue", url: "https://jomexmedicalsupplies.co.ke/product-category/medical-equipment/suction-machines/" },
+    ],
+  },
+  {
+    id: "commode-shower-chair",
+    category: "home-care",
+    categoryLabel: "Home-care hire",
+    title: "Commode and shower chair",
+    description: "Bathroom support selected for transfers, seat height, armrests, drainage, cleaning and the space available at home.",
+    image: "/products/commode-shower-chair.png",
+    imageAlt: "Plain unbranded bedside commode and blue-gray shower chair arranged together",
+    retail: "KSh 8,000",
+    bulk: "KSh 7,200 each",
+    lease: "KSh 1,000/day",
+    note: "Specialist or bariatric models may be much higher; monthly hire is quoted after the required duration is known.",
+    sources: [
+      { label: "Kenya commode price guide", url: "https://kansmedsupply.co.ke/choosing-the-right-commode-chair-in-kenya/" },
+      { label: "Kenya mobility-aid rental rates", url: "https://nemt.co.ke/services.html" },
+    ],
+  },
+  {
+    id: "overbed-table",
+    category: "home-care",
+    categoryLabel: "Home-care hire",
+    title: "Overbed table",
+    description: "A height-adjustable table that gives a person a stable surface for meals, care items and daily activities while in bed or a chair.",
+    image: "/products/overbed-table.png",
+    imageAlt: "Plain unbranded height-adjustable overbed table with a raised edge and locking casters",
+    retail: "KSh 10,000",
+    bulk: "KSh 9,000 each",
+    lease: "KSh 2,000/month guide",
+    note: "Often bundled with a bed; confirm delivery, cleaning, height range and collection terms.",
+    sources: [
+      { label: "Kenya home-care pack pricing", url: "https://ultrascopemedical.co.ke/starter-packs/home-care/" },
+      { label: "Kenya mobility equipment listing", url: "https://safetysasa.com/product-category/home-care-and-safety/mobility-aid/mobility-aid-equipments-accessories/" },
+    ],
+  },
+  {
+    id: "mobility-aids",
+    category: "home-care",
+    categoryLabel: "Home-care hire",
+    title: "Walking frame or rollator",
+    description: "A walking aid selected for balance, weight-bearing, seat and brake needs during recovery or longer-term mobility support.",
+    image: "/products/mobility-aids.png",
+    imageAlt: "Plain unbranded folding walking frame beside a blue-gray four-wheel rollator",
+    retail: "KSh 8,000",
+    bulk: "KSh 7,200 each",
+    lease: "KSh 2,500/week",
+    note: "A therapist or trained fitter should confirm height, frame type, brakes and safe use.",
+    sources: [
+      { label: "Kenya walking frame listing", url: "https://safetysasa.com/product-category/home-care-and-safety/mobility-aid/mobility-aid-equipments-accessories/" },
+      { label: "Kenya mobility-aid rental rates", url: "https://nemt.co.ke/services.html" },
+    ],
+  },
+];
+
+/**
+ * The option each product matches in the contact form's "Hire equipment" list,
+ * so "Ask about hire" opens the form with the right equipment selected.
+ */
+const hireOptionById: Record<string, string> = {
+  "entry-cpap": "CPAP machine",
+  "travel-pap": "CPAP machine",
+  "bedside-pap-basic": "CPAP machine",
+  "bedside-pap-auto": "CPAP machine",
+  "bilevel-niv": "Bilevel machine",
+  "advanced-niv": "Bilevel machine",
+  "clinical-ventilator": "Clinical ventilator",
+  "oxygen-concentrator-5l": "Oxygen concentrator",
+  "oxygen-concentrator-10l": "Oxygen concentrator",
+  "oxygen-cylinder": "Oxygen cylinder",
+  "medical-bed": "Hospital bed",
+  "transport-wheelchair": "Wheelchair",
+  "portable-suction-machine": "Portable suction machine",
+  "commode-shower-chair": "Commode or shower chair",
+  "overbed-table": "Overbed table",
+  "mobility-aids": "Walking frame or rollator",
+};
+
+export const isSaleOnly = (product: Product) => product.lease === "Sale item";
+
+export const hireOptionFor = (product: Product) => (isSaleOnly(product) ? undefined : (hireOptionById[product.id] ?? "Other equipment"));
+
+/** Short hire price for cards, e.g. "KSh 15,300/month"; the full wording shows in the details view. */
+export function shortLease(product: Product) {
+  if (isSaleOnly(product)) return "Purchase only";
+  return product.lease.match(/^KSh [\d,]+\/(month|week|day)/)?.[0] ?? product.lease;
+}
+
+export function countByCategory(category: ProductCategory) {
+  return category === "all" ? products.length : products.filter((product) => product.category === category).length;
+}

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Valida Medical hero video (photo version)</title>
+<!--
+  Photo version of the hero video. Edit the SERVICES and PRODUCTS lists below; images live in tools/hero-video/images.
+  Each service gets one 6-second scene (one word + one photo). Products are grouped in fours, 6 seconds per group.
+  3 services + 8 products = 30 seconds.
+  Render: node tools/hero-video/render.mjs --scene scene-photo.html
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #eaf5ff; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #111111; -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: linear-gradient(135deg, #eaf5ff 0%, #d4e9ff 48%, #f2f9ff 100%); }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); }
+  #watermark { position: absolute; width: 980px; right: -170px; bottom: -250px; opacity: 0.045; }
+  .scene { position: absolute; inset: 0; display: none; }
+
+  .word-wrap { position: absolute; left: 140px; top: 470px; width: 700px; }
+  .accent { height: 8px; width: 88px; border-radius: 99px; background: linear-gradient(90deg, #70b4f2, #2167bf); transform-origin: 0 50%; }
+  .word-clip { margin-top: 30px; overflow: hidden; padding-bottom: 14px; }
+  .word { font-size: 92px; line-height: 1.05; font-weight: 700; letter-spacing: -2.5px; color: #111111; }
+
+  .photo-card { position: absolute; left: 900px; top: 150px; width: 880px; height: 780px; border-radius: 48px; overflow: hidden;
+    border: 6px solid rgba(255,255,255,0.95); box-shadow: 0 50px 100px rgba(33,103,191,0.2); background: #fff; }
+  .photo-card img, .tile .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+
+  .tiles { position: absolute; left: 140px; top: 200px; width: 1640px; height: 680px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; }
+  .tile { position: relative; border-radius: 44px; background: rgba(255,255,255,0.88); border: 2px solid rgba(255,255,255,0.95);
+    box-shadow: inset 0 2px 0 #fff, 0 30px 70px rgba(33,103,191,0.15); overflow: hidden; }
+  .tile .photo { position: absolute; left: 14px; right: 14px; top: 14px; height: 540px; border-radius: 32px; overflow: hidden; background: #fff; }
+  .tile .name { position: absolute; left: 0; right: 0; bottom: 44px; text-align: center; font-size: 34px; font-weight: 700; letter-spacing: -0.5px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" id="blobA" style="width:1100px;height:1100px;left:-260px;top:-420px;background:rgba(255,255,255,0.95)"></div>
+  <div class="blob" id="blobB" style="width:1000px;height:1000px;left:1180px;top:520px;background:rgba(150,200,250,0.55)"></div>
+  <div class="blob" id="blobC" style="width:700px;height:700px;left:820px;top:-300px;background:rgba(255,255,255,0.7)"></div>
+  <img id="watermark" src="../../public/logo-mark.svg" alt="" />
+</div>
+
+<script>
+/* ---------- content: edit these lists ---------- */
+// focus = which part of the photo to keep when it is cropped to fit (CSS object-position).
+const SERVICES = [
+  { word: "Rehabilitation", image: "images/service-rehabilitation.jpg", focus: "50% 50%" },
+];
+const PRODUCTS = [
+  { name: "Hospital bed", image: "images/product-hospital-bed.jpg", focus: "72% 50%" },
+  { name: "Walking frame", image: "images/product-walking-frame.jpg", focus: "50% 50%" },
+  { name: "Electrotherapy unit", image: "images/product-electrotherapy-unit.jpg", focus: "50% 15%" },
+  { name: "Patient monitor", image: "images/product-patient-monitor.jpg", focus: "50% 40%" },
+];
+const SCENE_SECONDS = 6;
+const OFFSET = 1.4; // first frame already shows the first scene, so it works as the poster
+
+/* ---------- build scenes ---------- */
+const stage = document.getElementById("stage");
+const groups = [];
+for (let i = 0; i < PRODUCTS.length; i += 4) groups.push(PRODUCTS.slice(i, i + 4));
+const SCENES = [];
+const add = (html, kind) => {
+  const node = document.createElement("section");
+  node.className = `scene ${kind}`;
+  node.innerHTML = html;
+  stage.appendChild(node);
+  const start = SCENES.length * SCENE_SECONDS;
+  SCENES.push({ node, kind, start, end: start + SCENE_SECONDS });
+};
+SERVICES.forEach((s) => add(
+  `<div class="word-wrap"><div class="accent"></div><div class="word-clip"><div class="word">${s.word}</div></div></div>
+   <div class="photo-card"><img src="${s.image}" style="object-position:${s.focus}" alt=""></div>`, "service"));
+groups.forEach((g) => add(
+  `<div class="tiles">${g.map((p) => `<div class="tile"><div class="photo"><img src="${p.image}" style="object-position:${p.focus}" alt=""></div><div class="name">${p.name}</div></div>`).join("")}</div>`, "products"));
+const DURATION = SCENES.length * SCENE_SECONDS;
+window.DURATION = DURATION;
+
+/* ---------- animation ---------- */
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, p) => a + (b - a) * p;
+const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+const inCubic = (x) => x * x * x;
+const TAU = Math.PI * 2;
+const $ = (id) => document.getElementById(id);
+
+function renderBackground(t) {
+  const a = (TAU * t) / DURATION;
+  $("blobA").style.transform = `translate(${Math.sin(a) * 60}px, ${Math.cos(a) * 40}px)`;
+  $("blobB").style.transform = `translate(${Math.cos(a) * -70}px, ${Math.sin(a) * 50}px)`;
+  $("blobC").style.transform = `translate(${Math.sin(a + 1) * 50}px, ${Math.cos(a + 1) * 30}px)`;
+  $("watermark").style.transform = `translate(${Math.sin(a) * 18}px, ${Math.cos(a) * 14}px)`;
+}
+
+function renderScene(t, s, index) {
+  if (t < s.start || t > s.end) { s.node.style.display = "none"; return; }
+  s.node.style.display = "block";
+  const lt = t - s.start;
+  const life = lt / SCENE_SECONDS;
+  const ex = inCubic(prog(t, s.end - 0.6, s.end));
+  const drift = index % 2 === 0 ? 1 : -1; // alternate pan direction between scenes
+
+  if (s.kind === "service") {
+    const accent = s.node.querySelector(".accent");
+    accent.style.transform = `scaleX(${outCubic(prog(lt, 0.15, 0.85))})`;
+    accent.style.opacity = 1 - ex;
+    const word = s.node.querySelector(".word");
+    word.style.transform = `translateY(${(1 - outCubic(prog(lt, 0.3, 1.1))) * 110 - ex * 30}%)`;
+    word.style.opacity = 1 - ex;
+    const card = s.node.querySelector(".photo-card");
+    const p = outCubic(prog(lt, 0.05, 0.95));
+    card.style.opacity = p * (1 - ex);
+    card.style.transform = `translateY(${(1 - p) * 50 - ex * 30}px) scale(${lerp(0.955, 1, p) - ex * 0.02})`;
+    // Slow push-in and pan across the whole scene
+    s.node.querySelector("img").style.transform = `scale(${lerp(1.04, 1.14, life)}) translateX(${drift * lerp(-1.2, 1.2, life)}%)`;
+  } else {
+    s.node.querySelectorAll(".tile").forEach((tile, i) => {
+      const p = outCubic(prog(lt, 0.05 + i * 0.14, 0.85 + i * 0.14));
+      tile.style.opacity = p * (1 - ex);
+      tile.style.transform = `translateY(${(1 - p) * 60 - ex * 30}px) scale(${lerp(0.93, 1, p)})`;
+      tile.querySelector("img").style.transform = `scale(${lerp(1.03, 1.1, life)}) translateY(${(i % 2 ? 1 : -1) * lerp(-1, 1, life)}%)`;
+    });
+  }
+}
+
+window.render = function render(videoTime) {
+  const t = (((videoTime + OFFSET) % DURATION) + DURATION) % DURATION;
+  renderBackground(t);
+  SCENES.forEach((s, i) => renderScene(t, s, i));
+};
+
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((img) => img.decode().catch(() => {}))]);
+window.render(0);
+
+if (!navigator.webdriver) {
+  const t0 = performance.now();
+  const loop = () => { window.render(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

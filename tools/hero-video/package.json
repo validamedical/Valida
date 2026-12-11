@@ -1,0 +1,13 @@
+{
+  "name": "valida-hero-video",
+  "private": true,
+  "description": "Renders scene.html into the landing-page hero video.",
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "playwright-core": "^1.57.0"
+  }
+}

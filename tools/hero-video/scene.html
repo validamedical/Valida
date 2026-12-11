@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Valida Medical hero video scene</title>
+<!--
+  Source for public/videos/valida-hero.mp4. Every frame is drawn by render(t), t in seconds (0 to 30).
+  Open this file in a browser to preview it live. Render it with: node tools/hero-video/render.mjs
+  Text rule: services show one word only; products show their name only; illustrations contain no text.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #eaf5ff; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #111111; -webkit-font-smoothing: antialiased; }
+
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: linear-gradient(135deg, #eaf5ff 0%, #d4e9ff 48%, #f2f9ff 100%); }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); }
+  #grid { position: absolute; inset: 0; opacity: 0.35;
+    background-image: radial-gradient(circle, rgba(45,127,216,0.16) 1.6px, transparent 1.8px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 45%, black 20%, transparent 75%); }
+  #watermark { position: absolute; width: 980px; right: -170px; bottom: -250px; opacity: 0.045; }
+
+  .scene { position: absolute; inset: 0; display: none; }
+
+  /* Service scenes: one word left, illustration right */
+  .word-wrap { position: absolute; left: 140px; top: 470px; width: 720px; }
+  .accent { height: 8px; width: 88px; border-radius: 99px; background: linear-gradient(90deg, #70b4f2, #2167bf); transform-origin: 0 50%; }
+  .word-clip { margin-top: 30px; overflow: hidden; padding-bottom: 14px; }
+  .word { font-size: 92px; line-height: 1.05; font-weight: 700; letter-spacing: -2.5px; color: #111111; }
+
+  .card { position: absolute; left: 900px; top: 150px; width: 880px; height: 780px; border-radius: 48px; overflow: hidden;
+    background: rgba(255,255,255,0.74); border: 2px solid rgba(255,255,255,0.95);
+    box-shadow: inset 0 2px 0 #ffffff, 0 50px 100px rgba(33,103,191,0.16); }
+  .card.night { background: linear-gradient(160deg, #0f2a44 0%, #17436f 62%, #1f5c96 100%); border-color: rgba(182,217,255,0.35); }
+  .card svg { position: absolute; inset: 0; width: 880px; height: 780px; }
+
+  /* Product scenes: four tiles, name only */
+  .tiles { position: absolute; left: 140px; top: 250px; width: 1640px; height: 580px; display: grid;
+    grid-template-columns: repeat(4, 1fr); gap: 36px; }
+  .tile { position: relative; border-radius: 44px; background: rgba(255,255,255,0.8); border: 2px solid rgba(255,255,255,0.95);
+    box-shadow: inset 0 2px 0 #fff, 0 30px 70px rgba(33,103,191,0.14); overflow: hidden; }
+  .tile::before { content: ""; position: absolute; left: 50%; top: 210px; width: 300px; height: 300px; margin: -150px 0 0 -150px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(216,235,255,0.9), rgba(216,235,255,0) 70%); }
+  .tile svg { position: absolute; left: 0; top: 40px; width: 100%; height: 338px; }
+  .tile .name { position: absolute; left: 0; right: 0; bottom: 64px; text-align: center; font-size: 34px; font-weight: 700; letter-spacing: -0.5px; color: #111111; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" id="blobA" style="width:1100px;height:1100px;left:-260px;top:-420px;background:rgba(255,255,255,0.95)"></div>
+  <div class="blob" id="blobB" style="width:1000px;height:1000px;left:1180px;top:520px;background:rgba(150,200,250,0.55)"></div>
+  <div class="blob" id="blobC" style="width:700px;height:700px;left:820px;top:-300px;background:rgba(255,255,255,0.7)"></div>
+  <div id="grid"></div>
+  <img id="watermark" src="../../public/logo-mark.svg" alt="" />
+
+  <!-- Service 1: rehabilitation -->
+  <section class="scene service" id="s1">
+    <div class="word-wrap"><div class="accent"></div><div class="word-clip"><div class="word">Rehabilitation</div></div></div>
+    <div class="card">
+      <svg viewBox="0 0 880 780">
+        <defs><radialGradient id="s1glow"><stop offset="0" stop-color="#d8ebff" stop-opacity="0.95" /><stop offset="1" stop-color="#d8ebff" stop-opacity="0" /></radialGradient></defs>
+        <circle cx="440" cy="262" r="250" fill="url(#s1glow)" />
+        <g id="s1rings" fill="none" stroke="#70b4f2" stroke-width="3"></g>
+        <g id="s1lungs"><image href="../../public/logo-mark.svg" x="290" y="134" width="300" height="256" /></g>
+        <g id="s1steps"></g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Service 2: sleep -->
+  <section class="scene service" id="s2">
+    <div class="word-wrap"><div class="accent"></div><div class="word-clip"><div class="word">Sleep</div></div></div>
+    <div class="card night">
+      <svg viewBox="0 0 880 780">
+        <defs>
+          <mask id="moonMask"><rect width="880" height="780" fill="white" /><circle cx="790" cy="96" r="48" fill="black" /></mask>
+          <radialGradient id="moonGlow"><stop offset="0" stop-color="#b6d9ff" stop-opacity="0.45" /><stop offset="1" stop-color="#b6d9ff" stop-opacity="0" /></radialGradient>
+          <clipPath id="s2clip"><rect id="s2cliprect" x="60" y="180" width="0" height="480" /></clipPath>
+          <linearGradient id="spo2Fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#70b4f2" stop-opacity="0.35" /><stop offset="1" stop-color="#70b4f2" stop-opacity="0" /></linearGradient>
+        </defs>
+        <g id="s2stars"></g>
+        <circle cx="760" cy="116" r="120" fill="url(#moonGlow)" />
+        <circle cx="760" cy="116" r="54" fill="#f2f9ff" mask="url(#moonMask)" />
+
+        <rect x="40" y="190" width="800" height="210" rx="26" fill="rgba(255,255,255,0.06)" stroke="rgba(182,217,255,0.18)" stroke-width="2" />
+        <g transform="translate(78 230)" fill="none" stroke="#b6d9ff" stroke-width="4" stroke-linecap="round">
+          <path d="M 0 -8 H 22 A 7 7 0 1 0 15 -15" /><path d="M 0 4 H 30 A 7 7 0 1 1 23 11" />
+        </g>
+        <rect x="40" y="420" width="800" height="210" rx="26" fill="rgba(255,255,255,0.06)" stroke="rgba(182,217,255,0.18)" stroke-width="2" />
+        <path transform="translate(90 462)" d="M 0 -16 C 9 -5 13 2 13 8 A 13 13 0 0 1 -13 8 C -13 2 -9 -5 0 -16 Z" fill="#b6d9ff" />
+
+        <g clip-path="url(#s2clip)">
+          <path id="s2air" fill="none" stroke="#70b4f2" stroke-width="4" stroke-linejoin="round" />
+          <path id="s2spo2fill" fill="url(#spo2Fill)" />
+          <path id="s2spo2" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" />
+        </g>
+        <line id="s2scan" x1="0" y1="200" x2="0" y2="620" stroke="#b6d9ff" stroke-width="3" stroke-opacity="0.8" />
+        <circle id="s2dotA" r="9" fill="#70b4f2" stroke="#ffffff" stroke-width="3" />
+        <circle id="s2dotB" r="9" fill="#ffffff" stroke="#70b4f2" stroke-width="3" />
+        <line x1="70" y1="690" x2="810" y2="690" stroke="rgba(182,217,255,0.25)" stroke-width="2" />
+        <g id="s2axis" fill="#9fcbf5"></g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Service 3: CPAP -->
+  <section class="scene service" id="s3">
+    <div class="word-wrap"><div class="accent"></div><div class="word-clip"><div class="word">CPAP</div></div></div>
+    <div class="card">
+      <svg viewBox="0 0 880 780">
+        <defs>
+          <linearGradient id="devGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" /><stop offset="1" stop-color="#e9f3ff" /></linearGradient>
+          <clipPath id="tankClip"><rect x="100" y="328" width="280" height="46" rx="16" /></clipPath>
+          <mask id="tubeMask"><path id="tubeMaskPath" d="M 440 222 C 540 222, 560 340, 640 306 S 690 244, 708 238" fill="none" stroke="white" stroke-width="48" stroke-linecap="round" /></mask>
+        </defs>
+        <ellipse cx="240" cy="418" rx="180" ry="14" fill="rgba(33,103,191,0.12)" />
+        <rect x="60" y="170" width="360" height="236" rx="52" fill="url(#devGrad)" stroke="#cfe3f8" stroke-width="3" />
+        <rect x="100" y="206" width="172" height="102" rx="20" fill="#0f2a44" />
+        <path id="s3screenWave" fill="none" stroke="#70b4f2" stroke-width="4" stroke-linecap="round" />
+        <circle cx="118" cy="226" r="5" fill="#70b4f2" />
+        <circle cx="346" cy="257" r="42" fill="#f4f9ff" stroke="#b6d9ff" stroke-width="4" />
+        <circle id="s3knob" cx="346" cy="257" r="14" fill="#2d7fd8" />
+        <rect x="100" y="328" width="280" height="46" rx="16" fill="rgba(112,180,242,0.12)" stroke="#b6d9ff" stroke-width="2" />
+        <path id="s3water" clip-path="url(#tankClip)" fill="rgba(112,180,242,0.45)" />
+        <rect x="408" y="200" width="40" height="44" rx="12" fill="#d8ebff" stroke="#b6d9ff" stroke-width="2" />
+        <g mask="url(#tubeMask)">
+          <path id="tubePath" d="M 440 222 C 540 222, 560 340, 640 306 S 690 244, 708 238" fill="none" stroke="#cfe3f8" stroke-width="32" stroke-linecap="round" />
+          <path d="M 440 222 C 540 222, 560 340, 640 306 S 690 244, 708 238" fill="none" stroke="#a9cff5" stroke-width="32" stroke-dasharray="3 10" />
+        </g>
+        <g id="s3air"></g>
+        <g id="s3mask" transform="translate(735 236)">
+          <path d="M -78 20 Q -128 -20 -112 -92" fill="none" stroke="#2167bf" stroke-opacity="0.5" stroke-width="8" stroke-linecap="round" />
+          <path d="M 78 20 Q 128 -20 112 -92" fill="none" stroke="#2167bf" stroke-opacity="0.5" stroke-width="8" stroke-linecap="round" />
+          <line x1="0" y1="-100" x2="0" y2="-140" stroke="#4d9be8" stroke-width="8" stroke-linecap="round" />
+          <rect x="-48" y="-162" width="96" height="26" rx="13" fill="#d8ebff" stroke="#4d9be8" stroke-width="3" />
+          <path d="M -20 -95 Q 0 -114 20 -95 L 80 25 Q 86 60 52 62 L -52 62 Q -86 60 -80 25 Z" fill="rgba(216,235,255,0.85)" stroke="#70b4f2" stroke-width="4" />
+          <path d="M -14 -66 Q 0 -80 14 -66 L 56 20 Q 60 44 36 45 L -36 45 Q -60 44 -56 20 Z" fill="#ffffff" stroke="#2d7fd8" stroke-width="3" />
+          <circle cx="-26" cy="4" r="25" fill="#d8ebff" stroke="#4d9be8" stroke-width="3" />
+        </g>
+        <rect x="40" y="470" width="800" height="270" rx="30" fill="#ffffff" stroke="#d8ebff" stroke-width="2" />
+        <g id="s3checks"></g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Products 1: beds and machines -->
+  <section class="scene products" id="p1">
+    <div class="tiles">
+      <div class="tile"><svg viewBox="0 0 272 240">
+        <rect x="22" y="68" width="14" height="124" rx="7" fill="#4d9be8" />
+        <rect x="238" y="98" width="14" height="94" rx="7" fill="#4d9be8" />
+        <rect x="36" y="158" width="202" height="12" rx="6" fill="#b6d9ff" />
+        <rect x="54" y="170" width="8" height="26" rx="3" fill="#b6d9ff" />
+        <rect x="212" y="170" width="8" height="26" rx="3" fill="#b6d9ff" />
+        <circle cx="58" cy="204" r="10" fill="#2167bf" /><circle cx="216" cy="204" r="10" fill="#2167bf" />
+        <rect x="112" y="128" width="124" height="28" rx="10" fill="#ffffff" stroke="#b6d9ff" stroke-width="3" />
+        <g id="bedBack">
+          <rect x="38" y="128" width="80" height="28" rx="10" fill="#ffffff" stroke="#b6d9ff" stroke-width="3" />
+          <rect x="46" y="114" width="44" height="17" rx="8" fill="#edf7ff" stroke="#b6d9ff" stroke-width="2" />
+        </g>
+        <rect x="126" y="100" width="84" height="24" rx="9" fill="none" stroke="#70b4f2" stroke-width="3" />
+        <line x1="154" y1="100" x2="154" y2="124" stroke="#70b4f2" stroke-width="3" />
+        <line x1="182" y1="100" x2="182" y2="124" stroke="#70b4f2" stroke-width="3" />
+      </svg><div class="name">Hospital bed</div></div>
+
+      <div class="tile"><svg viewBox="0 0 272 240">
+        <ellipse cx="118" cy="196" rx="86" ry="8" fill="rgba(33,103,191,0.12)" />
+        <rect x="36" y="94" width="164" height="98" rx="30" fill="#ffffff" stroke="#cfe3f8" stroke-width="3" />
+        <rect x="54" y="110" width="78" height="46" rx="11" fill="#0f2a44" />
+        <path id="cpWave" fill="none" stroke="#70b4f2" stroke-width="3" stroke-linecap="round" />
+        <circle cx="166" cy="132" r="19" fill="#f4f9ff" stroke="#b6d9ff" stroke-width="3" />
+        <circle cx="166" cy="132" r="7" fill="#2d7fd8" />
+        <rect x="54" y="164" width="128" height="18" rx="8" fill="rgba(112,180,242,0.4)" stroke="#b6d9ff" stroke-width="2" />
+        <path d="M 200 116 C 240 116, 238 92, 226 80" fill="none" stroke="#cfe3f8" stroke-width="12" stroke-linecap="round" />
+        <path d="M 200 116 C 240 116, 238 92, 226 80" fill="none" stroke="#a9cff5" stroke-width="12" stroke-dasharray="2 6" />
+        <path d="M 222 34 Q 226 30 230 34 L 250 70 Q 252 80 242 80 L 210 80 Q 200 80 202 70 Z" fill="rgba(216,235,255,0.9)" stroke="#4d9be8" stroke-width="3" />
+      </svg><div class="name">CPAP machine</div></div>
+
+      <div class="tile"><svg viewBox="0 0 272 240">
+        <path d="M 110 34 Q 136 8 162 34" fill="none" stroke="#b6d9ff" stroke-width="7" stroke-linecap="round" />
+        <rect x="84" y="30" width="104" height="184" rx="26" fill="#ffffff" stroke="#b6d9ff" stroke-width="3" />
+        <rect x="100" y="50" width="72" height="34" rx="10" fill="#0f2a44" />
+        <circle id="ocLed" cx="116" cy="67" r="5" fill="#70b4f2" />
+        <rect x="128" y="63" width="32" height="8" rx="4" fill="#2d7fd8" />
+        <rect x="126" y="96" width="20" height="72" rx="10" fill="rgba(216,235,255,0.9)" stroke="#70b4f2" stroke-width="2" />
+        <circle id="ocBall" cx="136" cy="140" r="7" fill="#2d7fd8" />
+        <line x1="100" y1="184" x2="172" y2="184" stroke="#d8ebff" stroke-width="4" stroke-linecap="round" />
+        <line x1="100" y1="196" x2="172" y2="196" stroke="#d8ebff" stroke-width="4" stroke-linecap="round" />
+        <circle cx="104" cy="218" r="9" fill="#4d9be8" /><circle cx="168" cy="218" r="9" fill="#4d9be8" />
+      </svg><div class="name">Oxygen concentrator</div></div>
+
+      <div class="tile"><svg viewBox="0 0 272 240">
+        <g id="nebMist"></g>
+        <rect x="102" y="74" width="64" height="44" rx="14" fill="rgba(112,180,242,0.35)" stroke="#70b4f2" stroke-width="2" />
+        <rect x="88" y="108" width="92" height="104" rx="28" fill="#ffffff" stroke="#b6d9ff" stroke-width="3" />
+        <path d="M 178 132 L 222 120 Q 234 118 234 130 L 234 148 Q 234 158 222 156 L 178 156 Z" fill="#d8ebff" stroke="#70b4f2" stroke-width="2" />
+        <circle cx="134" cy="178" r="11" fill="#2d7fd8" />
+        <circle cx="134" cy="142" r="5" fill="#70b4f2" />
+      </svg><div class="name">Mesh nebuliser</div></div>
+    </div>
+  </section>
+
+  <!-- Products 2: monitoring, inhalation and training -->
+  <section class="scene products" id="p2">
+    <div class="tiles">
+      <div class="tile"><svg viewBox="0 0 272 240">
+        <rect x="56" y="58" width="160" height="124" rx="42" fill="#ffffff" stroke="#b6d9ff" stroke-width="3" />
+        <rect x="84" y="176" width="104" height="20" rx="10" fill="#d8ebff" stroke="#b6d9ff" stroke-width="2" />
+        <rect x="78" y="80" width="116" height="70" rx="14" fill="#0f2a44" />
+        <path id="oxWave" fill="none" stroke="#70b4f2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+        <path id="oxHeart" d="M 0 4 C -8 -4 -10 -10 -5 -13 C -2 -15 0 -12 0 -10 C 0 -12 2 -15 5 -13 C 10 -10 8 -4 0 4 Z" fill="#ff7a8a" transform="translate(166 134)" />
+        <rect id="oxBar" x="180" y="92" width="6" height="50" rx="3" fill="#70b4f2" />
+      </svg><div class="name">Pulse oximeter</div></div>
+
+      <div class="tile"><svg viewBox="0 0 272 240">
+        <rect x="34" y="96" width="176" height="60" rx="30" fill="rgba(216,235,255,0.7)" stroke="#70b4f2" stroke-width="3" />
+        <rect x="206" y="108" width="40" height="36" rx="12" fill="#d8ebff" stroke="#70b4f2" stroke-width="2" />
+        <g id="pfTicks" stroke="#4d9be8" stroke-width="2"></g>
+        <rect id="pfPointer" x="54" y="104" width="9" height="44" rx="4" fill="#2167bf" />
+      </svg><div class="name">Peak flow meter</div></div>
+
+      <div class="tile"><svg viewBox="0 0 272 240">
+        <rect x="70" y="96" width="140" height="68" rx="34" fill="rgba(216,235,255,0.55)" stroke="#70b4f2" stroke-width="3" />
+        <g id="spPuff"></g>
+        <path d="M 206 104 L 238 84 Q 250 80 250 92 L 250 168 Q 250 180 238 176 L 206 156 Z" fill="rgba(182,217,255,0.75)" stroke="#4d9be8" stroke-width="2" />
+        <rect x="36" y="62" width="28" height="64" rx="9" fill="#2167bf" />
+        <rect x="28" y="116" width="50" height="40" rx="12" fill="#4d9be8" />
+      </svg><div class="name">Spacer with mask</div></div>
+
+      <div class="tile"><svg viewBox="0 0 272 240">
+        <g id="mtBars"></g>
+        <rect x="74" y="112" width="124" height="70" rx="24" fill="#ffffff" stroke="#b6d9ff" stroke-width="3" />
+        <rect x="62" y="104" width="28" height="86" rx="10" fill="#2d7fd8" />
+        <line x1="70" y1="120" x2="70" y2="174" stroke="#ffffff" stroke-width="3" stroke-opacity="0.6" />
+        <line x1="80" y1="120" x2="80" y2="174" stroke="#ffffff" stroke-width="3" stroke-opacity="0.6" />
+        <rect x="196" y="128" width="50" height="38" rx="14" fill="#d8ebff" stroke="#70b4f2" stroke-width="2" />
+        <line x1="112" y1="147" x2="168" y2="147" stroke="#b6d9ff" stroke-width="4" stroke-linecap="round" />
+      </svg><div class="name">Breathing trainer</div></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const DURATION = 30;
+// Timeline offset so the first frame of the video already shows the first scene (also used as the poster).
+const OFFSET = 1.6;
+const TAU = Math.PI * 2;
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, p) => a + (b - a) * p;
+const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+const inOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const inCubic = (x) => x * x * x;
+const el = (tag, attrs, parent) => {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+// Deterministic pseudo-random numbers so every render is identical.
+let seed = 7;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+// Scene timeline (seconds). Each scene finishes leaving before the next one enters.
+const SCENES = [
+  { id: "s1", start: 0, end: 6 },
+  { id: "s2", start: 6, end: 12 },
+  { id: "s3", start: 12, end: 18 },
+  { id: "p1", start: 18, end: 24 },
+  { id: "p2", start: 24, end: 30 },
+];
+
+/* ---------- icons (no text) ---------- */
+const ICONS = {
+  target: (c) => `<circle r="20" fill="none" stroke="${c}" stroke-width="3.5"/><circle r="11" fill="none" stroke="${c}" stroke-width="3.5"/><circle r="3.5" fill="${c}"/>`,
+  plan: (c) => `<rect x="-15" y="-18" width="30" height="38" rx="5" fill="none" stroke="${c}" stroke-width="3.5"/><rect x="-8" y="-24" width="16" height="9" rx="3" fill="${c}"/><path d="M -8 -4 h 16 M -8 5 h 16 M -8 14 h 9" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`,
+  chart: (c) => `<path d="M -21 21 h 42" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/><rect x="-17" y="5" width="8" height="13" rx="2" fill="${c}"/><rect x="-4" y="-6" width="8" height="24" rx="2" fill="${c}"/><rect x="9" y="-18" width="8" height="36" rx="2" fill="${c}"/>`,
+  doc: (c) => `<rect x="-16" y="-21" width="32" height="42" rx="5" fill="none" stroke="${c}" stroke-width="3.5"/><path d="M -8 -9 h 16 M -8 0 h 16 M -8 9 h 10" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`,
+  mask: (c) => `<path d="M -4 -21 Q 0 -25 4 -21 L 19 8 Q 21 17 12 17 L -12 17 Q -21 17 -19 8 Z" fill="none" stroke="${c}" stroke-width="3.5" stroke-linejoin="round"/><circle cy="4" r="5" fill="${c}"/>`,
+  care: (c) => `<path d="M 0 17 C -19 4 -21 -9 -12 -15 C -6 -19 0 -13 0 -8 C 0 -13 6 -19 12 -15 C 21 -9 19 4 0 17 Z" fill="none" stroke="${c}" stroke-width="3.5" stroke-linejoin="round"/>`,
+  calendar: (c) => `<rect x="-19" y="-14" width="38" height="33" rx="6" fill="none" stroke="${c}" stroke-width="3.5"/><path d="M -19 -3 h 38 M -9 -21 v 11 M 9 -21 v 11" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/><circle cx="-7" cy="8" r="2.5" fill="${c}"/><circle cx="3" cy="8" r="2.5" fill="${c}"/>`,
+};
+const iconGroup = (name, color, x, y, parent) => { const g = el("g", { transform: `translate(${x} ${y})` }, parent); g.innerHTML = ICONS[name](color); return g; };
+
+/* ---------- one-time setup ---------- */
+// Service 1: breathing rings and three plan steps (goal, plan, progress)
+const rings = [0, 1, 2].map(() => el("circle", { cx: 440, cy: 262, r: 150 }, $("s1rings")));
+const steps = ["target", "plan", "chart"].map((icon, i) => {
+  const x = 40 + i * 275, y = 500;
+  const g = el("g", {}, $("s1steps"));
+  el("rect", { x, y, width: 250, height: 216, rx: 30, fill: "#ffffff", stroke: "#d8ebff", "stroke-width": 2 }, g);
+  const hiCard = el("rect", { x, y, width: 250, height: 216, rx: 30, fill: "none", stroke: "#2d7fd8", "stroke-width": 3 }, g);
+  el("circle", { cx: x + 125, cy: y + 88, r: 46, fill: "#edf7ff", stroke: "#b6d9ff", "stroke-width": 2 }, g);
+  const hiDot = el("circle", { cx: x + 125, cy: y + 88, r: 46, fill: "#2d7fd8" }, g);
+  iconGroup(icon, "#2167bf", x + 125, y + 88, g);
+  const hiIcon = iconGroup(icon, "#ffffff", x + 125, y + 88, g);
+  el("rect", { x: x + 50, y: y + 162, width: 150, height: 10, rx: 5, fill: "#edf7ff" }, g);
+  const bar = el("rect", { x: x + 50, y: y + 162, width: 0, height: 10, rx: 5, fill: "#2d7fd8" }, g);
+  if (i < 2) el("path", { d: `M ${x + 256} ${y + 100} l 10 8 l -10 8`, fill: "none", stroke: "#70b4f2", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round" }, $("s1steps"));
+  return { g, hiCard, hiDot, hiIcon, bar };
+});
+
+// Service 2: night sky and overnight traces
+const stars = Array.from({ length: 26 }, () => el("circle", { cx: 50 + rand() * 640, cy: 30 + rand() * 130, r: 1.5 + rand() * 2.2, fill: "#ffffff" }, $("s2stars")));
+const starPhase = stars.map(() => rand() * TAU);
+const X0 = 70, X1 = 810;
+const airY = (x) => 318 + 52 * Math.sin(((x - X0) / (X1 - X0)) * TAU * 9) * (0.82 + 0.18 * Math.sin(x / 47));
+const spo2Y = (x) => 548 - 14 * Math.sin(x / 95) - 5 * Math.sin(x / 23);
+const pathFrom = (fn) => { let d = ""; for (let x = X0; x <= X1; x += 3) d += `${d ? "L" : "M"} ${x} ${fn(x).toFixed(1)} `; return d; };
+$("s2air").setAttribute("d", pathFrom(airY));
+$("s2spo2").setAttribute("d", pathFrom(spo2Y));
+$("s2spo2fill").setAttribute("d", pathFrom(spo2Y) + `L ${X1} 620 L ${X0} 620 Z`);
+for (let i = 0; i <= 4; i++) el("circle", { cx: X0 + i * ((X1 - X0) / 4), cy: 690, r: 6 }, $("s2axis"));
+
+// Service 3: tube airflow and a four-step setup checklist (prescription, mask, care, review)
+const tubePath = $("tubePath");
+const tubeLen = tubePath.getTotalLength();
+$("tubeMaskPath").setAttribute("stroke-dasharray", `${tubeLen} ${tubeLen}`);
+const airDots = Array.from({ length: 10 }, () => el("circle", { r: 6, fill: "#2d7fd8" }, $("s3air")));
+const checks = ["doc", "mask", "care", "calendar"].map((icon, i) => {
+  const cx = 140 + i * 200, cy = 605;
+  const g = el("g", {}, $("s3checks"));
+  el("circle", { cx, cy, r: 56, fill: "#edf7ff", stroke: "#b6d9ff", "stroke-width": 3 }, g);
+  const ring = el("circle", { cx, cy, r: 56, fill: "none", stroke: "#2d7fd8", "stroke-width": 4 }, g);
+  iconGroup(icon, "#2167bf", cx, cy, g);
+  const badge = el("g", {}, g);
+  el("circle", { cx: 0, cy: 0, r: 20, fill: "#2d7fd8", stroke: "#ffffff", "stroke-width": 4 }, badge);
+  el("path", { d: "M -8 0 l 5 6 l 11 -12", fill: "none", stroke: "#ffffff", "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" }, badge);
+  return { ring, badge, bx: cx + 42, by: cy - 42 };
+});
+
+// Products
+for (let i = 0; i <= 10; i++) el("line", { x1: 62 + i * 13, y1: 100, x2: 62 + i * 13, y2: i % 5 === 0 ? 116 : 110 }, $("pfTicks"));
+const mist = Array.from({ length: 9 }, () => el("circle", { fill: "#9fcbf5" }, $("nebMist")));
+const puffs = Array.from({ length: 7 }, () => el("circle", { r: 6, fill: "#4d9be8" }, $("spPuff")));
+const bars = Array.from({ length: 5 }, (_, i) => el("rect", { x: 92 + i * 20, y: 88 - (12 + i * 8), width: 12, height: 12 + i * 8, rx: 4 }, $("mtBars")));
+
+/* ---------- per-frame helpers ---------- */
+const breath = (t) => 1 + 0.035 * Math.sin((TAU * t) / 5);
+
+function renderBackground(t) {
+  const a = (TAU * t) / DURATION;
+  $("blobA").style.transform = `translate(${Math.sin(a) * 60}px, ${Math.cos(a) * 40}px)`;
+  $("blobB").style.transform = `translate(${Math.cos(a) * -70}px, ${Math.sin(a) * 50}px)`;
+  $("blobC").style.transform = `translate(${Math.sin(a + 1) * 50}px, ${Math.cos(a + 1) * 30}px)`;
+  $("watermark").style.transform = `translate(${Math.sin(a) * 18}px, ${Math.cos(a) * 14}px) rotate(${Math.sin(a) * 1.5}deg)`;
+}
+
+function renderScene(t, s, draw) {
+  const node = $(s.id);
+  if (t < s.start || t > s.end) { node.style.display = "none"; return; }
+  node.style.display = "block";
+  const lt = t - s.start;
+  const ex = inCubic(prog(t, s.end - 0.6, s.end));
+
+  if (node.classList.contains("service")) {
+    const accent = node.querySelector(".accent");
+    accent.style.transform = `scaleX(${outCubic(prog(lt, 0.15, 0.85))})`;
+    accent.style.opacity = 1 - ex;
+    const word = node.querySelector(".word");
+    const w = outCubic(prog(lt, 0.3, 1.1));
+    word.style.transform = `translateY(${(1 - w) * 110 - ex * 30}%)`;
+    word.style.opacity = (1 - ex).toFixed(4);
+    const card = node.querySelector(".card");
+    const p = outCubic(prog(lt, 0.05, 0.95));
+    card.style.opacity = (p * (1 - ex)).toFixed(4);
+    card.style.transform = `translateY(${(1 - p) * 50 - ex * 30}px) scale(${lerp(0.955, 1, p) - ex * 0.02})`;
+  } else {
+    [...node.querySelectorAll(".tile")].forEach((tile, i) => {
+      const p = outCubic(prog(lt, 0.05 + i * 0.14, 0.85 + i * 0.14));
+      tile.style.opacity = (p * (1 - ex)).toFixed(4);
+      tile.style.transform = `translateY(${(1 - p) * 60 - ex * 30}px) scale(${lerp(0.93, 1, p)})`;
+    });
+  }
+  draw(lt, t);
+}
+
+/* ---------- drawings ---------- */
+function drawS1(lt, t) {
+  rings.forEach((r, i) => {
+    const ph = (lt * 0.45 + i / 3) % 1;
+    r.setAttribute("r", 150 + ph * 150);
+    r.setAttribute("stroke-opacity", ((1 - ph) * 0.55).toFixed(3));
+  });
+  $("s1lungs").setAttribute("transform", `translate(440 262) scale(${breath(t) * 1.02}) translate(-440 -262)`);
+  steps.forEach((st, i) => {
+    const appear = outCubic(prog(lt, 0.4 + i * 0.15, 1.1 + i * 0.15));
+    st.g.style.opacity = appear;
+    st.g.setAttribute("transform", `translate(0 ${(1 - appear) * 24})`);
+    const on = outCubic(prog(lt, 1.6 + i * 1.0, 2.0 + i * 1.0));
+    st.hiCard.setAttribute("stroke-opacity", on);
+    st.hiDot.setAttribute("fill-opacity", on);
+    st.hiIcon.style.opacity = on;
+    st.bar.setAttribute("width", 150 * inOutCubic(prog(lt, 1.6 + i * 1.0, 2.5 + i * 1.0)));
+  });
+}
+
+function drawS2(lt, t) {
+  stars.forEach((s, i) => s.setAttribute("opacity", (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.2 + starPhase[i]))).toFixed(3)));
+  const reveal = inOutCubic(prog(lt, 0.6, 4.9));
+  const x = X0 - 10 + reveal * (X1 - X0 + 10);
+  $("s2cliprect").setAttribute("width", Math.max(0, x - 60));
+  const vis = reveal > 0 && reveal < 1 ? 1 : 0;
+  const scanX = clamp(x, X0, X1);
+  $("s2scan").setAttribute("x1", scanX); $("s2scan").setAttribute("x2", scanX); $("s2scan").setAttribute("opacity", vis * 0.9);
+  $("s2dotA").setAttribute("cx", scanX); $("s2dotA").setAttribute("cy", airY(scanX)); $("s2dotA").setAttribute("opacity", vis);
+  $("s2dotB").setAttribute("cx", scanX); $("s2dotB").setAttribute("cy", spo2Y(scanX)); $("s2dotB").setAttribute("opacity", vis);
+}
+
+function drawS3(lt, t) {
+  const tube = inOutCubic(prog(lt, 0.8, 1.9));
+  $("tubeMaskPath").setAttribute("stroke-dashoffset", (tubeLen * (1 - tube)).toFixed(1));
+  const maskIn = outCubic(prog(lt, 1.5, 2.2));
+  $("s3mask").setAttribute("transform", `translate(735 ${236 + (1 - maskIn) * 30})`);
+  $("s3mask").style.opacity = maskIn;
+  airDots.forEach((d, i) => {
+    const ph = (lt * 0.42 + i / airDots.length) % 1;
+    const pt = tubePath.getPointAtLength(ph * tubeLen);
+    d.setAttribute("cx", pt.x); d.setAttribute("cy", pt.y);
+    d.setAttribute("opacity", (prog(lt, 1.9, 2.4) * Math.sin(ph * Math.PI) * 0.85).toFixed(3));
+  });
+  let wave = "";
+  for (let x = 116; x <= 256; x += 2) wave += `${wave ? "L" : "M"} ${x} ${(262 + 16 * Math.sin((x - 116) / 22 - t * 3)).toFixed(1)} `;
+  $("s3screenWave").setAttribute("d", wave);
+  let water = "M 100 380 ";
+  for (let x = 100; x <= 380; x += 4) water += `L ${x} ${(350 + 4 * Math.sin(x / 18 + t * 2.4)).toFixed(1)} `;
+  $("s3water").setAttribute("d", water + "L 380 380 Z");
+  $("s3knob").setAttribute("transform", `rotate(${Math.sin(t) * 8} 346 257)`);
+  checks.forEach((c, i) => {
+    c.ring.setAttribute("stroke-opacity", outCubic(prog(lt, 2.2 + i * 0.55, 2.6 + i * 0.55)));
+    const pop = outCubic(prog(lt, 2.3 + i * 0.55, 2.7 + i * 0.55));
+    c.badge.setAttribute("transform", `translate(${c.bx} ${c.by}) scale(${pop})`);
+  });
+}
+
+function drawP1(lt, t) {
+  // Bed backrest rises and lowers
+  const ang = 24 * (0.5 - 0.5 * Math.cos(TAU * prog(lt, 0.9, 4.9)));
+  $("bedBack").setAttribute("transform", `rotate(${ang} 116 142)`);
+  // CPAP screen wave
+  let d = "";
+  for (let x = 62; x <= 124; x += 2) d += `${d ? "L" : "M"} ${x} ${(134 + 9 * Math.sin((x - 62) / 9 - t * 3)).toFixed(1)} `;
+  $("cpWave").setAttribute("d", d);
+  // Oxygen concentrator
+  $("ocBall").setAttribute("cy", (136 + Math.sin(t * 3.2) * 7).toFixed(1));
+  $("ocLed").setAttribute("opacity", (0.55 + 0.45 * Math.sin(t * 4)).toFixed(3));
+  // Nebuliser mist
+  mist.forEach((m, i) => {
+    const ph = (lt * 0.55 + i / mist.length) % 1;
+    m.setAttribute("cx", 232 + ph * 8 + Math.sin(ph * 6 + i) * 4);
+    m.setAttribute("cy", 140 - ph * 92);
+    m.setAttribute("r", 4 + ph * 6);
+    m.setAttribute("opacity", ((1 - ph) * 0.55).toFixed(3));
+  });
+}
+
+function drawP2(lt, t) {
+  // Pulse oximeter: scrolling pleth wave, heartbeat and pulse bar
+  let d = "";
+  for (let x = 88; x <= 152; x += 2) {
+    const ph = ((x - 88) / 26 - t * 1.2) % 1;
+    const u = ph < 0 ? ph + 1 : ph;
+    const y = 124 - 20 * Math.exp(-Math.pow((u - 0.3) / 0.1, 2)) - 7 * Math.exp(-Math.pow((u - 0.6) / 0.08, 2));
+    d += `${d ? "L" : "M"} ${x} ${y.toFixed(1)} `;
+  }
+  $("oxWave").setAttribute("d", d);
+  const beat = Math.pow(Math.max(0, Math.sin(t * TAU * 1.2)), 6);
+  $("oxHeart").setAttribute("transform", `translate(166 134) scale(${1 + beat * 0.35})`);
+  const barH = 14 + 30 * beat;
+  $("oxBar").setAttribute("height", barH); $("oxBar").setAttribute("y", 118 - barH / 2 + 4);
+  // Peak flow pointer
+  const c = lt % 3;
+  const pf = outCubic(prog(c, 0.3, 0.9)) * (1 - inOutCubic(prog(c, 2.2, 2.9)));
+  $("pfPointer").setAttribute("x", 58 + pf * 120);
+  // Spacer puffs
+  puffs.forEach((p, i) => {
+    const ph = (lt * 0.6 + i / puffs.length) % 1;
+    p.setAttribute("cx", 82 + ph * 120);
+    p.setAttribute("cy", 130 + Math.sin(ph * 9 + i * 2) * 12);
+    p.setAttribute("opacity", (Math.sin(ph * Math.PI) * 0.55).toFixed(3));
+  });
+  // Breathing trainer resistance level
+  const level = Math.floor((lt * 1.6) % 5) + 1;
+  bars.forEach((b, i) => b.setAttribute("fill", i < level ? "#2d7fd8" : "#d8ebff"));
+}
+
+const DRAW = { s1: drawS1, s2: drawS2, s3: drawS3, p1: drawP1, p2: drawP2 };
+
+window.render = function render(videoTime) {
+  const t = (((videoTime + OFFSET) % DURATION) + DURATION) % DURATION;
+  renderBackground(t);
+  for (const s of SCENES) renderScene(t, s, DRAW[s.id]);
+};
+
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => (i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; })))]);
+window.render(0);
+
+// Live preview when opened directly in a browser.
+if (!navigator.webdriver) {
+  const t0 = performance.now();
+  const loop = () => { window.render(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

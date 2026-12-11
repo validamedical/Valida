@@ -1,4 +1,4 @@
-# Valira
+# Valida Medical
 
 Minimal Next.js 16 App Router project using Node.js 22 and npm.
 
