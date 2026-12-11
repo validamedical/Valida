@@ -13,6 +13,8 @@ export type StaffMember = {
   contactEmail: string | null;
   username: string | null;
   fullName: string;
+  /** Optional professional title, shown on publications ("Respiratory physiotherapist"). */
+  title: string | null;
   role: StaffRole;
   avatarUrl: string | null;
   mustChangePassword: boolean;
@@ -29,7 +31,7 @@ export const getStaff = cache(async (): Promise<StaffMember | null> => {
 
     const { data: staff, error } = await supabase
       .from("staff")
-      .select("full_name, role, username, active, email, avatar_path, must_change_password")
+      .select("full_name, title, role, username, active, email, avatar_path, must_change_password")
       .eq("user_id", userData.user.id)
       .maybeSingle();
     if (error || !staff || !staff.active) return null;
@@ -39,6 +41,7 @@ export const getStaff = cache(async (): Promise<StaffMember | null> => {
       contactEmail: staff.email,
       username: staff.username,
       fullName: staff.full_name,
+      title: staff.title ?? null,
       role: staff.role,
       avatarUrl: avatarUrl(staff.avatar_path),
       mustChangePassword: staff.must_change_password,

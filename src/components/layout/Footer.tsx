@@ -20,6 +20,7 @@ const linkGroups = [
       { label: "Home", href: "/" },
       { label: "Services", href: "/services" },
       { label: "Products", href: "/products" },
+      { label: "Publications", href: "/publications" },
       { label: "Your order", href: "/order" },
       { label: "Your account and orders", href: "/account" },
     ],

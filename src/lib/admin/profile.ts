@@ -6,28 +6,29 @@ import { AVATAR_BUCKET } from "@/lib/admin/avatar";
 import { getStaff } from "@/lib/admin/staffSession";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export type ProfileState = { ok?: boolean; message?: string; fullName?: string; email?: string };
+export type ProfileState = { ok?: boolean; message?: string; fullName?: string; email?: string; title?: string };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_BYTES = 1024 * 1024;
 
-/** Each admin edits their own name and contact email. */
+/** Each admin edits their own name, professional title and contact email. */
 export async function updateProfile(_previous: ProfileState, formData: FormData): Promise<ProfileState> {
   const staff = await getStaff();
   if (!staff) return { message: "Your session has ended. Sign in again." };
 
   const fullName = String(formData.get("fullName") ?? "").trim().replace(/\s+/g, " ").slice(0, 120);
   const email = String(formData.get("email") ?? "").trim().toLowerCase().slice(0, 254);
-  if (!fullName) return { fullName, email, message: "Enter your name." };
-  if (email && !EMAIL.test(email)) return { fullName, email, message: "Enter a valid email address, or leave it empty." };
+  const title = String(formData.get("title") ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
+  if (!fullName) return { fullName, email, title, message: "Enter your name." };
+  if (email && !EMAIL.test(email)) return { fullName, email, title, message: "Enter a valid email address, or leave it empty." };
 
-  const { error } = await createAdminClient().from("staff").update({ full_name: fullName, email: email || null }).eq("user_id", staff.userId);
+  const { error } = await createAdminClient().from("staff").update({ full_name: fullName, email: email || null, title: title || null }).eq("user_id", staff.userId);
   if (error) {
     console.error("Profile update failed", error);
-    return { fullName, email, message: "Your details couldn't be saved. Try again in a moment." };
+    return { fullName, email, title, message: "Your details couldn't be saved. Try again in a moment." };
   }
   revalidatePath("/admin", "layout");
-  return { ok: true, fullName, email, message: "Your details are saved." };
+  return { ok: true, fullName, email, title, message: "Your details are saved." };
 }
 
 /** The image type from its first bytes, so a renamed file can't pass as a photo. */

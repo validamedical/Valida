@@ -59,7 +59,7 @@ export default async function AdminAccountPage() {
           <div className="mt-5">
             <AdminProfilePhoto name={staff.fullName} url={staff.avatarUrl} />
           </div>
-          <AdminProfileForm fullName={staff.fullName} email={staff.contactEmail} />
+          <AdminProfileForm fullName={staff.fullName} email={staff.contactEmail} title={staff.title} />
           {staff.mustChangePassword ? null : <AdminUsernameForm username={staff.username} />}
         </section>
 

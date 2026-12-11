@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BookOpenText,
   ClipboardList,
   LayoutDashboard,
   LogOut,
@@ -131,6 +132,7 @@ export function AdminShell({ person, counts, initialCollapsed, children }: { per
     { href: "/admin/enquiries", label: "Enquiries", icon: Mail, badge: counts.enquiries },
     { href: "/admin/referrals", label: "Referrals", icon: UserRoundCheck, badge: counts.referrals },
     { href: "/admin/reviews", label: "Reviews", icon: MessageSquareQuote, badge: counts.reviews },
+    { href: "/admin/publications", label: "Publications", icon: BookOpenText },
   ];
   const current = [...nav, { href: "/admin/account", label: "Account" }].find((item) => isActive(pathname, item.href));
 

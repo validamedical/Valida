@@ -5,8 +5,8 @@ import { updateProfile, type ProfileState } from "@/lib/admin/profile";
 
 const field = "mt-1.5 h-11 w-full rounded-xl border border-[#c3d0dd] bg-white px-3.5 text-[15px] text-ocean-950 outline-none transition focus:border-ocean-700 focus:ring-4 focus:ring-ocean-100";
 
-/** The signed-in admin's own name and contact email. */
-export function AdminProfileForm({ fullName, email }: { fullName: string; email: string | null }) {
+/** The signed-in admin's own name, professional title and contact email. */
+export function AdminProfileForm({ fullName, email, title }: { fullName: string; email: string | null; title: string | null }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(updateProfile, {});
 
   return (
@@ -16,6 +16,15 @@ export function AdminProfileForm({ fullName, email }: { fullName: string; email:
           Full name
         </label>
         <input id="profile-name" name="fullName" required maxLength={120} autoComplete="name" defaultValue={state.fullName ?? fullName} className={field} />
+      </div>
+      <div>
+        <label htmlFor="profile-title" className="text-sm font-semibold text-ocean-950">
+          Professional title <span className="font-normal text-ink-muted">(optional)</span>
+        </label>
+        <input id="profile-title" name="title" maxLength={80} autoComplete="organization-title" placeholder="Respiratory physiotherapist" defaultValue={state.title ?? title ?? ""} aria-describedby="profile-title-hint" className={field} />
+        <p id="profile-title-hint" className="mt-1.5 text-xs text-ink-muted">
+          Shown beside your name on publications you write or review.
+        </p>
       </div>
       <div>
         <label htmlFor="profile-email" className="text-sm font-semibold text-ocean-950">

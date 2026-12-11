@@ -6,7 +6,7 @@ import Link from "next/link";
 import { BellRing, X } from "lucide-react";
 import { getBrowserClient } from "@/lib/supabase/browser";
 
-const TABLES = ["orders", "enquiries", "referrals", "reviews", "staff"] as const;
+const TABLES = ["orders", "enquiries", "referrals", "reviews", "staff", "publications"] as const;
 type Table = (typeof TABLES)[number];
 const NEW_LABEL: Partial<Record<Table, string>> = {
   orders: "New order received",

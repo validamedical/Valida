@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight, House, Mail, Menu, MessageCircle, Package, Phone, ShoppingBag, Stethoscope, UserRound, X } from "lucide-react";
+import { BookOpenText, ChevronRight, House, Mail, Menu, MessageCircle, Package, Phone, ShoppingBag, Stethoscope, UserRound, X } from "lucide-react";
 
 const phoneNumber = "+254184752651";
 const phoneDisplay = "+254 184 752651";
@@ -13,6 +13,7 @@ const links = [
   { label: "Home", hint: "Start here", href: "/", icon: House },
   { label: "Products", hint: "Equipment, supplies and leasing", href: "/products", icon: Package },
   { label: "Services", hint: "Assessment, therapy, equipment", href: "/services", icon: Stethoscope },
+  { label: "Publications", hint: "Guides on breathing, sleep and care", href: "/publications", icon: BookOpenText },
   { label: "Order", hint: "Buy or hire equipment", href: "/order", icon: ShoppingBag },
   { label: "Your account", hint: "Your orders and their progress", href: "/account", icon: UserRound },
   { label: "Contact", hint: "Appointments, orders and training", href: "/contact", icon: MessageCircle },
