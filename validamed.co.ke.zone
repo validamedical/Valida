@@ -1,0 +1,23 @@
+; Valida Medical DNS migration zone
+; Import this file into Vercel DNS for validamed.co.ke.
+; The website A record is the project-specific value shown in Vercel.
+; Add any additional Resend verification records from the Resend dashboard before sending mail from this domain.
+
+$ORIGIN validamed.co.ke.
+$TTL 3600
+
+; Vercel website
+@                       IN A     216.198.79.1
+
+; HostAfrica HMailPlus mailbox
+@                       IN MX    10 mx001.hostafrica.xion.oxcs.net.
+@                       IN MX    10 mx002.hostafrica.xion.oxcs.net.
+@                       IN MX    10 mx003.hostafrica.xion.oxcs.net.
+@                       IN MX    10 mx004.hostafrica.xion.oxcs.net.
+
+; HostAfrica SPF and DMARC
+@                       IN TXT   "v=spf1 include:spf.cloudeu.xion.oxcs.net ~all"
+_dmarc                  IN TXT   "v=DMARC1; p=reject"
+
+; HostAfrica DKIM
+mail1._domainkey       IN CNAME mail1._domainkey.hostafrica.xion.oxcs.net.
