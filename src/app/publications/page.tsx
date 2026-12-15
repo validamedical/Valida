@@ -59,7 +59,7 @@ export default async function PublicationsPage({ searchParams }: { searchParams:
                 type="search"
                 defaultValue={q}
                 maxLength={80}
-                placeholder="Search, for example “CPAP” or “oxygen”"
+                placeholder="Search articles"
                 className="h-14 w-full rounded-full border border-white/30 bg-white pl-13 pr-28 text-[15px] text-ocean-950 shadow-[0_18px_40px_rgba(0,0,0,0.2)] outline-none placeholder:text-[#6b7a8a] focus:ring-4 focus:ring-[#b6d9ff]/50"
               />
               <button type="submit" className="glass-blue-button absolute right-2 top-1/2 -translate-y-1/2 rounded-full px-5 py-2.5 text-sm font-semibold">
@@ -125,11 +125,11 @@ export default async function PublicationsPage({ searchParams }: { searchParams:
                   </Link>
                 </h2>
                 <p className="mt-3 text-[15px] leading-7 text-ink-muted">{featured.summary}</p>
-                <p className="mt-6 flex items-center justify-between gap-3 text-sm text-ink-muted">
-                  <span>
+                <p className="mt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-sm text-ink-muted">
+                  <span className="whitespace-nowrap">
                     <time dateTime={featured.publishedAt}>{formatDate(featured.publishedAt)}</time> · {featured.readMinutes} min read
                   </span>
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-ocean-800" aria-hidden="true">
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-ocean-800" aria-hidden="true">
                     Read article
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
                   </span>

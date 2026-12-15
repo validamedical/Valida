@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
+import { products } from "@/components/products/productsData";
 import { avatarUrl } from "@/lib/admin/avatar";
 import { cleanDoc, publicationImageUrl, type DocNode } from "@/lib/publications/content";
 import { isPublicationTopic, publicationState, type PublicationFaq, type PublicationStatus } from "@/lib/publications/options";
@@ -130,6 +131,39 @@ export const getPublishedArticle = cache(async (slug: string): Promise<Publicati
     return null;
   }
 });
+
+export type ProductGuide = { slug: string; title: string; readMinutes: number };
+
+/**
+ * Each product's guide, keyed by product id, but only once the article is live. Drafts, scheduled
+ * articles and renamed web addresses are left out, so a product never links to a missing page.
+ * Never rejects: if the lookup fails, products simply show no guide link.
+ */
+export async function publishedProductGuides(): Promise<Record<string, ProductGuide>> {
+  await connection();
+  const slugs = products.flatMap((product) => (product.guide ? [product.guide] : []));
+  if (!slugs.length) return {};
+  try {
+    const { data, error } = await createAdminClient()
+      .from("publications")
+      .select("slug, title, read_minutes")
+      .in("slug", slugs)
+      .eq("status", "published")
+      .lte("published_at", new Date().toISOString());
+    if (error) throw error;
+    const bySlug = new Map((data ?? []).map((row) => [row.slug as string, row]));
+    const guides: Record<string, ProductGuide> = {};
+    for (const product of products) {
+      const row = product.guide ? bySlug.get(product.guide) : undefined;
+      if (row) guides[product.id] = { slug: String(row.slug), title: String(row.title), readMinutes: Number(row.read_minutes ?? 1) };
+    }
+    return guides;
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("Product guides could not be loaded", error);
+    return {};
+  }
+}
 
 /** Up to three more articles: same topic first, then the newest. */
 export async function relatedPublications(article: PublicationCard, limit = 3) {

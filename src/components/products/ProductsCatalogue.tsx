@@ -7,10 +7,11 @@ import { contactAnchor } from "@/components/contact/contactData";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductDialog } from "@/components/products/ProductDialog";
 import { countByCategory, productCategories, products, type ProductCategory } from "@/components/products/productsData";
+import type { ProductGuide } from "@/lib/publications/publicationData";
 
 const matches = (text: string, query: string) => text.toLowerCase().includes(query);
 
-export function ProductsCatalogue({ initialProductId }: { initialProductId?: string }) {
+export function ProductsCatalogue({ initialProductId, guides }: { initialProductId?: string; guides: Promise<Record<string, ProductGuide>> }) {
   const initialIndex = initialProductId ? products.findIndex((product) => product.id === initialProductId) : -1;
   const [category, setCategory] = useState<ProductCategory>("all");
   const [query, setQuery] = useState("");
@@ -138,7 +139,7 @@ export function ProductsCatalogue({ initialProductId }: { initialProductId?: str
         </div>
       )}
 
-      <ProductDialog dialogRef={dialogRef} closeRef={closeRef} products={visible} activeIndex={Math.min(activeIndex, Math.max(visible.length - 1, 0))} onStep={step} session={session} />
+      <ProductDialog dialogRef={dialogRef} closeRef={closeRef} products={visible} activeIndex={Math.min(activeIndex, Math.max(visible.length - 1, 0))} onStep={step} session={session} guides={guides} />
     </section>
   );
 }

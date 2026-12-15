@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpenText, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { AddToOrder } from "@/components/order/AddToOrder";
 import { useOrderLines } from "@/components/order/orderStore";
-import { useId, type KeyboardEvent, type RefObject } from "react";
+import { Suspense, use, useId, type KeyboardEvent, type RefObject } from "react";
 import { contactAnchor } from "@/components/contact/contactData";
 import { isSaleOnly, type Product } from "@/components/products/productsData";
+import type { ProductGuide } from "@/lib/publications/publicationData";
 
 type ProductDialogProps = {
   dialogRef: RefObject<HTMLDialogElement | null>;
@@ -17,7 +18,34 @@ type ProductDialogProps = {
   onStep: (direction: 1 | -1) => void;
   /** Changes each time the dialog opens, so the order picker starts from the current basket. */
   session: number;
+  /** Published guides by product id, streamed from the server after the page has rendered. */
+  guides: Promise<Record<string, ProductGuide>>;
 };
+
+/** A link to the product's guide in Publications, shown only once that article is live. */
+function GuideLink({ guides, productId, onOpen }: { guides: Promise<Record<string, ProductGuide>>; productId: string; onOpen: () => void }) {
+  const guide = use(guides)[productId];
+  if (!guide) return null;
+  return (
+    <Link
+      href={`/publications/${guide.slug}`}
+      onClick={onOpen}
+      className="group mt-5 flex items-center gap-3 rounded-2xl border border-[#dbe4ee] bg-[#f7fbff] p-3 pr-4 transition-colors hover:border-ocean-300 hover:bg-ocean-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-600"
+      data-product-guide
+    >
+      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-ocean-700 ring-1 ring-[#dbe4ee]" aria-hidden="true">
+        <BookOpenText className="h-[18px] w-[18px]" strokeWidth={1.8} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold text-ocean-950">
+          Read our guide <span className="font-normal text-ink-muted">· {guide.readMinutes} min read</span>
+        </span>
+        <span className="mt-0.5 line-clamp-2 text-xs leading-5 text-ink-muted">{guide.title}</span>
+      </span>
+      <ArrowRight className="h-4 w-4 shrink-0 text-ocean-700 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
+    </Link>
+  );
+}
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -25,7 +53,7 @@ const roundButton =
   "inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#c3d0dd] bg-white text-ocean-800 transition-colors hover:border-ocean-700 hover:bg-ocean-700 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-600";
 
 /** One shared native dialog for the catalogue; previous/next steps through the products currently shown. */
-export function ProductDialog({ dialogRef, closeRef, products, activeIndex, onStep, session }: ProductDialogProps) {
+export function ProductDialog({ dialogRef, closeRef, products, activeIndex, onStep, session, guides }: ProductDialogProps) {
   const lines = useOrderLines();
   const titleId = useId();
   const summaryId = useId();
@@ -106,6 +134,10 @@ export function ProductDialog({ dialogRef, closeRef, products, activeIndex, onSt
               <p id={summaryId} className="mt-3 text-[15px] leading-7 text-ink-muted">
                 {active.description}
               </p>
+
+              <Suspense fallback={null}>
+                <GuideLink guides={guides} productId={active.id} onOpen={close} />
+              </Suspense>
 
               <dl className="mt-6 divide-y divide-[#dbe4ee] rounded-2xl border border-[#dbe4ee]">
                 {prices.map((price, index) => (

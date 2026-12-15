@@ -4,16 +4,17 @@ import { contactAnchor, whatsappUrl } from "@/components/contact/contactData";
 import { ProductsCatalogue } from "@/components/products/ProductsCatalogue";
 import { ProductsHero } from "@/components/products/ProductsHero";
 import { siteConfig } from "@/config/site";
+import type { ProductGuide } from "@/lib/publications/publicationData";
 
 const checklist = ["The device or type of equipment", "Quantity and delivery town", "Buying, or hire and for how long", "Setup, servicing and collection needs"];
 
-export function ProductsPage({ productId }: { productId?: string }) {
+export function ProductsPage({ productId, guides }: { productId?: string; guides: Promise<Record<string, ProductGuide>> }) {
   const { contact } = siteConfig;
 
   return (
     <div className="bg-white text-ocean-950">
       <ProductsHero />
-      <ProductsCatalogue key={productId ?? "all"} initialProductId={productId} />
+      <ProductsCatalogue key={productId ?? "all"} initialProductId={productId} guides={guides} />
 
       <section aria-labelledby="order-heading" className="mx-auto max-w-7xl px-4 py-16 sm:px-10 lg:px-12 lg:py-24">
         <div className="relative isolate grid gap-8 overflow-hidden rounded-[28px] bg-[#0f2f4a] p-6 text-white sm:p-10 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-12">
