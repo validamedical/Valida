@@ -185,3 +185,11 @@ html:has(dialog[open]:modal) {
 }
 .ProseMirror.publication-prose .pub-figure.ProseMirror-selectednode img { outline: 3px solid var(--color-ocean-600); outline-offset: 3px; }
 .ProseMirror.publication-prose .pub-callout::before { content: attr(data-label); }
+
+/* Homepage reviews: RepU's Google review cards sit in the shared reviews row, which does the scrolling,
+   so RepU's own arrows have nothing to move. RepU already makes them transparent; this also keeps them
+   out of the keyboard and screen-reader order. Its cards and "Powered by RepU" branding are untouched. */
+[data-repu-inline] button[aria-label="Previous reviews"],
+[data-repu-inline] button[aria-label="Next reviews"] {
+  visibility: hidden;
+}

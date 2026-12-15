@@ -22,4 +22,11 @@ export const siteConfig = {
     mapsQuery: "Park Medical Centre (PMC Centre), 3rd Parklands Ave, Nairobi",
     coordinates: "-1.2622867,36.8222616",
   },
+  reviews: {
+    // Valida Medical's Google Business Profile, where people read and leave Google reviews.
+    googleUrl: "https://share.google/fDybb2fsM5HLOgGzs",
+    // RepU carousel (free plan) that shows those Google reviews on the homepage. RepU only serves it
+    // to validamed.co.ke and www.validamed.co.ke, so on other addresses the Google link shows instead.
+    repuWidgetId: "27caa04647e74a48",
+  },
 };

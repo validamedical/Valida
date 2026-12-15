@@ -11,7 +11,7 @@ export function ServicesCta() {
     <section aria-labelledby="services-cta-heading" className="px-4 pb-20 pt-4 sm:px-10 lg:px-12 lg:pb-24">
       <div className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-[#143b5b] px-7 py-14 text-white sm:px-12 lg:px-16 lg:py-16">
         <div className="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-[#2d7fd8]/45 blur-3xl" aria-hidden="true" />
-        <Image src="/logo-mark.svg" alt="" width={360} height={308} className="pointer-events-none absolute -bottom-20 right-6 -z-10 w-80 opacity-[0.07] brightness-0 invert" aria-hidden="true" />
+        <Image src="/logo-mark.svg" alt="" width={360} height={308} className="pointer-events-none absolute -bottom-20 right-6 -z-10 h-auto w-80 opacity-[0.07] brightness-0 invert" aria-hidden="true" />
 
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">

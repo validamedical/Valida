@@ -41,8 +41,9 @@ const QUIET_AFTER_INTERACTION = 8000;
  * A horizontally scrolling row that advances one card at a time on its own.
  * It pauses on hover, keyboard focus, the pause button, after manual
  * scrolling, and in background tabs. Reduced-motion users start paused.
+ * `step` sets a fixed scroll distance for rows whose first item isn't one card wide.
  */
-export function useCarousel(trackRef: RefObject<HTMLUListElement | null>, { intervalMs = 4500, ready = true }: { intervalMs?: number; ready?: boolean } = {}) {
+export function useCarousel(trackRef: RefObject<HTMLUListElement | null>, { intervalMs = 4500, ready = true, step }: { intervalMs?: number; ready?: boolean; step?: number } = {}) {
   const lastInteraction = useRef(0);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia(reducedMotionQuery).matches, () => false);
 
@@ -59,7 +60,7 @@ export function useCarousel(trackRef: RefObject<HTMLUListElement | null>, { inte
     if (!track || !card) return;
     const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
     const max = track.scrollWidth - track.clientWidth;
-    let left = track.scrollLeft + direction * (card.getBoundingClientRect().width + gap);
+    let left = track.scrollLeft + direction * (step ?? card.getBoundingClientRect().width + gap);
     if (direction === 1 && track.scrollLeft >= max - 4) left = 0;
     if (direction === -1 && track.scrollLeft <= 4) left = max;
     track.scrollTo({ left, behavior: reducedMotion ? "auto" : "smooth" });

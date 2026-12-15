@@ -21,7 +21,7 @@ export function ContactDeskPanel() {
   return (
     <aside aria-labelledby="desk-heading" className="relative isolate flex flex-col overflow-hidden rounded-[28px] bg-[#143b5b] p-7 text-white shadow-[0_30px_80px_rgba(15,47,74,0.2)] sm:p-9">
       <div className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-[#2d7fd8]/40 blur-3xl" aria-hidden="true" />
-      <Image src="/logo-mark.svg" alt="" width={320} height={274} className="pointer-events-none absolute -bottom-16 -right-16 -z-10 w-72 opacity-[0.07] brightness-0 invert" aria-hidden="true" />
+      <Image src="/logo-mark.svg" alt="" width={320} height={274} className="pointer-events-none absolute -bottom-16 -right-16 -z-10 h-auto w-72 opacity-[0.07] brightness-0 invert" aria-hidden="true" />
 
       <h2 id="desk-heading" className="text-2xl font-semibold leading-snug">
         Prefer to talk?<span className="block font-display font-normal italic text-[#b6d9ff]">We&apos;re here {contact.hoursShort}.</span>
